@@ -1,6 +1,9 @@
 # Owl Tree
 A C# framework for server-client RPCs intended for games.
 
+## Mission
+Owl Tree is made with the goal of being as engine/runtime agnostic as possible. Owl Tree aims to provide an interface that allows developers to interact with lower levels of the framework if they so choose.
+
 ## Install
 Download the latest release here - under construction (v0.1.0)
 
@@ -163,6 +166,3 @@ To close the local connection call `Disconnect`.
 client.Disconnect(); // disconnect from server
 server.Disconnect(); // shutdown server
 ```
-
-## Mission
-Owl Tree is made with the goal of being as engine/runtime agnostic as possible. Owl Tree aims to provide an interface that allows developers to interact with lower levels of the framework if they so choose.

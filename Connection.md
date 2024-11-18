@@ -20,7 +20,7 @@ else if (connection.NetRole == Connection.Role.Client)
 
 Your app id is a max 64 ASCII character string, and is used for simple client verification. If a client tries to connect to a server without a matching app id, it will be rejected. Support for proper Auth systems are planned for future versions.
 
-You can read more about Connection Configuration [here]().
+You can read more about Connection Configuration [here](https://github.com/CaptainToTo/owl-tree/wiki/Connection-Configuration).
 
 ## Accessing & Managing Clients
 

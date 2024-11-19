@@ -102,7 +102,7 @@ public class Player : NetworkObject
            if (caller != Client || (newPos - Pos).Magnitude() > 2)
            {
                foreach (var client in Connection.Clients)
-                   EncforcePosition(Pos);
+                   EncforcePosition(client, Pos);
            }
            // otherwise send the new position to all other players
            // skip client who sent the update to prevent rubber-banding
@@ -112,7 +112,7 @@ public class Player : NetworkObject
                foreach (var client in Connection.Clients)
                {
                    if (client != Client)
-                       EncforcePosition(Pos);
+                       EncforcePosition(client, Pos);
                }
            }
         }

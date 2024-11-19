@@ -59,7 +59,7 @@ Owl Tree provided types:
 - NetworkDict
 - NetworkBitSet
 
-You can make new accepted RPC argument types by implementing the `IEncodable` interface, which you can read more about [here]().
+You can make new accepted RPC argument types by implementing the `IEncodable` interface, which you can read more about [here](https://github.com/CaptainToTo/owl-tree/wiki/Encodable-Types).
 
 An important note is that RPCs cannot pass references. When arguments are received, objects of those types are newly created, and filled based on their received values.
 

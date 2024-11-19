@@ -134,7 +134,7 @@ public class Player : NetworkObject
 
 ## Dealing With Proxies
 
-When you create a new NetworkObject with `Spawn()`, what you actually receive a proxy created by the Owl Tree source generator. This proxy is used to handle network logic for RPCs. Using `GetType()` on a NetworkObject will return your created NetworkObject type. To Get the type of the proxy, use `GetProxyType()`.
+When you create a new NetworkObject with `Spawn()`, you actually receive a proxy created by the Owl Tree source generator. This proxy is used to handle network logic for RPCs. Using `GetType()` on a NetworkObject will return your created NetworkObject type. To Get the type of the proxy, use `GetProxyType()`.
 
 ```cs
 Player player = connection.Spawn<Player>();

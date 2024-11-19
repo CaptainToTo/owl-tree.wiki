@@ -87,7 +87,7 @@ connection.OnObjectDespawn += (NetworkObject obj) => {...};
 
 These events are invoked on both the server and the client, and after the NetworkObject's `OnSpawn()` and `OnDepsawn()` methods are called.
 
-You can read more about NetworkObjects [here]().
+You can read more about NetworkObjects [here](https://github.com/CaptainToTo/owl-tree/wiki/NetworkObjects).
 
 ## Simulation Loop
 

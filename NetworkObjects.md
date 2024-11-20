@@ -1,6 +1,6 @@
 # NetworkObjects
 
-The `NetworkObject` class is the primary way state is managed on connections. Inherit from `NetworkObject` to create classes that can implement RPCs. Currently, the only way to communicate between client and server is through RPCs. You can read more about RPCs [here]().
+The `NetworkObject` class is the primary way state is managed on connections. Inherit from `NetworkObject` to create classes that can implement RPCs. Currently, the only way to communicate between client and server is through RPCs. You can read more about RPCs [here](https://github.com/CaptainToTo/owl-tree/wiki/Remote-Procedure-Calls-(RPCs)).
 
 Spawned NetworkObjects are each assigned a `NetworkId`, which is a unique identifier per connection. This means a NetworkObject and its network id value are only associated with each other on the connection that object belongs to.
 

@@ -15,11 +15,11 @@ public virtual void MyRpc(int arg)
 - `RpcProtocol`: Specify whether the RPC should be set via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are set via TCP.
 
 ## RPC Caller and Callee
-RPCs may have special arguments, marked with the `RpcCaller` or `RpcCallee` parameter attributes. The `RpcCaller` attribute can be used to expose the ClientId of the connection that sent the RPC. If the caller is a server, then the id will be `ClientId.None`. 
+RPCs may have special arguments, marked with the `RpcCaller` or `RpcCallee` parameter attributes. The `RpcCaller` attribute can be used to expose the ClientId of the connection that sent the RPC. If the caller is a server, then the id will be `ClientId.None`. `RpcCaller` parameters must be given a default value.
 
 ```cs
 [Rpc(RpcCaller.Client)]
-public virtual void PingServer([RpcCaller] ClientId caller)
+public virtual void PingServer([RpcCaller] ClientId caller = default)
 {
     Console.WriteLine("received ping from " + caller);
 }

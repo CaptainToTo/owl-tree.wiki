@@ -11,7 +11,7 @@ public virtual void MyRpc(int arg)
 ```
 
 - `RpcCaller`: What type of connection is allowed to call the RPC. This can be `Client`, `Server`, or `Any`. By default, this is set to `Any`, which means both client and server connections can call the RPC.
-- `InvokeOnCaller`: Whether or not the RPC should also be run on the connection that called it. By default, this is set to false. Is set to true, the RPC will be executed immediately.
+- `InvokeOnCaller`: Whether or not the RPC should also be run on the connection that called it. By default, this is set to false. Is set to true, the RPC will be locally executed immediately.
 - `RpcProtocol`: Specify whether the RPC should be set via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are set via TCP.
 
 ## RPC Caller and Callee

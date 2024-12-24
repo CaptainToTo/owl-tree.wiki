@@ -16,7 +16,7 @@ To add Owl Tree to your project, follow the steps for your environment:
 Check out example projects to see how Owl Tree is used:
 - [Checkers Club (.NET CLI checkers server)](https://github.com/CaptainToTo/checkers-club) - under construction
 - Farming With Friends (Unity multiplayer farming game) - under construction
-- DrawDot (Godot relayed peer-to-peer drawing app) - under construction
+- DrawDot (Godot drawing app) - under construction
 
 ## Getting Started
 Owl Tree's main interface is the `Connection` class. To open a server, or connect as a client, create a new `Connection`:

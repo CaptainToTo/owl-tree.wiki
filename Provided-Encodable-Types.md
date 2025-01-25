@@ -1,6 +1,6 @@
 ## Network Collections
 
-RPCs can accept collections as long as they implement the [`IEncodable` and `IVariableLength` interfaces](https://github.com/CaptainToTo/owl-tree/wiki/Encodable-Types). Owl Tree provides several for you to use. They all require a special Capacity type, which will determine their max size.
+RPCs can accept collections as long as they implement the [`IEncodable` and `IVariableLength` interfaces](https://github.com/CaptainToTo/owl-tree/wiki/Encodable-Types). OwlTree provides several for you to use. They all require a special Capacity type, which will determine their max size.
 
 ```cs
 NetworkList<Capacity32, int> myList; // can hold a maximum of 32 elements

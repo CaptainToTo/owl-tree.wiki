@@ -3,33 +3,33 @@
 RPCs are the method of communication in Owl Tree. RPCs must be public, non-static, virtual, methods with no return type on a NetworkObject class. RPCs are marked with the `Rpc` method attribute.
 
 ```cs
-[Rpc(RpcCaller.Server, InvokeOnCaller = true, RpcProtocol = Protocol.Tcp)]
+[Rpc(RpcPerms.AnyToAll, InvokeOnCaller = true, RpcProtocol = Protocol.Tcp)]
 public virtual void MyRpc(int arg)
 {
     ...
 }
 ```
 
-- `RpcCaller`: What type of connection is allowed to call the RPC. This can be `Client`, `Server`, or `Any`. By default, this is set to `Any`, which means both client and server connections can call the RPC.
-- `InvokeOnCaller`: Whether or not the RPC should also be run on the connection that called it. By default, this is set to false. Is set to true, the RPC will be locally executed immediately.
-- `RpcProtocol`: Specify whether the RPC should be set via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are set via TCP.
+- `RpcPerms`: What type of connection is allowed to call the RPC, and who it can be sent to. `AuthorityToClients` will only allow the session authority (either server or host) to call it, and it will send to all clients. `ClientsToAuthority` allows only clients to call it, and it will be sent to the authority. `ClientsToClients` allows only clients to call it, and will be sent to all other clients and exclude the authority. `ClientsToAll` allows only clients to call it, and will send to both other clients and the authority. And `AnyToAll` allows either clients or authority to call it, and send it to everyone else.
+- `InvokeOnCaller`: Whether or not the RPC should also be run on the connection that called it. By default, this is set to false. If set to true, the RPC will be locally executed immediately.
+- `RpcProtocol`: Specify whether the RPC should be set via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are sent via TCP.
 
-## RPC Caller and Callee
-RPCs may have special arguments, marked with the `RpcCaller` or `RpcCallee` parameter attributes. The `RpcCaller` attribute can be used to expose the ClientId of the connection that sent the RPC. If the caller is a server, then the id will be `ClientId.None`. `RpcCaller` parameters must be given a default value.
+## Caller and Callee Id
+RPCs may have special arguments, marked with the `CallerId` or `CalleeId` parameter attributes. The `CallerId` attribute can be used to expose the ClientId of the connection that sent the RPC. If the caller is a server, then the id will be `ClientId.None`. `CallerId` parameters must be given a default value.
 
 ```cs
-[Rpc(RpcCaller.Client)]
-public virtual void PingServer([RpcCaller] ClientId caller = default)
+[Rpc(RpcCaller.ClientsToAuthority)]
+public virtual void PingServer([CallerId] ClientId caller = default)
 {
     Console.WriteLine("received ping from " + caller);
 }
 ```
 
-The `RpcCallee` attribute can be used to target a specific client to receive the RPC. This will exclude all other clients from receiving the RPC. This can only be used by servers, as clients are not allowed to directly send messages to each other.
+The `CalleeId` attribute can be used to target a specific client to receive the RPC. This will exclude all other clients from receiving the RPC. This cannot be used if the `RpcPerms` is set to `ClientsToAuthority`, as there can only be one possible callee, the authority.
 
 ```cs
-[Rpc(RpcCaller.Server)]
-public virtual void PingClient([RpcCallee] ClientId callee)
+[Rpc(RpcCaller.AuthorityToClients)]
+public virtual void PingClient([CalleeId] ClientId callee)
 {
     Console.WriteLine("received ping from server");
 }
@@ -65,8 +65,8 @@ An important note is that RPCs cannot pass references. When arguments are receiv
 
 ## Calling Scheme
 
-RPC protocols (byte layouts) are generated at compile time, and stored in a `RpcProtocols` implementation created by the Owl Tree source generator. You can view the generated protocols by adding the [`RpcProtocols` logging flag](https://github.com/CaptainToTo/owl-tree/wiki/Connection-Configuration#logging) when configuring your connection.
+RPC protocols (byte layouts) are generated at compile time, and stored in a `RpcProtocols` implementation created by the OwlTree source generator. You can view the generated protocols by adding the [`RpcProtocols` logging flag](https://github.com/CaptainToTo/owl-tree/wiki/Connection-Configuration#logging) when configuring your connection.
 
-When you invoke an RPC, you are actually invoking a proxy created by the Owl Tree source generator that will handle network logic. The proxy will pass the RPC to the connection for encoding and sending. Below is a diagram showing the lifetime of an RPC.
+When you invoke an RPC, you are actually invoking a proxy created by the source generator that will handle network logic. The proxy will pass the RPC to the connection for encoding and sending. Below is a diagram showing the lifetime of an RPC.
 
 ![rpc-lifetime](https://github.com/user-attachments/assets/66a34c9a-26b6-4ad6-8c29-bd6f6dd47b01)

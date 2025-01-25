@@ -39,7 +39,7 @@ public class PlayerManager : NetworkObject
     }
     
     // send full player manager state to the new player to get them up-to-date
-    [Rpc(RpcCaller.AuthorityToClients)]
+    [Rpc(RpcPerms.AuthorityToClients)]
     public virtual void SendState([CalleeId] ClientId newPlayer, NetworkDict<Capacity8, ClientId, NetworkId> dict)
     {
         _playerDict = dict;
@@ -48,7 +48,7 @@ public class PlayerManager : NetworkObject
     }
     
     // add the new player object to the player manager on all clients
-    [Rpc(RpcCaller.AuthorityToClients, InvokeOnCaller = true)]
+    [Rpc(RpcPerms.AuthorityToClients, InvokeOnCaller = true)]
     public virtual void CachePlayer(ClientId client, NetworkId id)
     {
          _playerDict.Add(client, id);
@@ -92,7 +92,7 @@ public class Player : NetworkObject
     // deliver player input to server for authentication, and dispersal to other clients
     // also invoked locally to provide client-side prediction
     // sent through UDP since this RPC will be made many times per second, and delivery is not critical
-    [Rpc(RpcCaller.ClientsToAuthority, InvokeOnCaller = true, RpcProtocol = Protocol.Udp)]
+    [Rpc(RpcPerms.ClientsToAuthority, InvokeOnCaller = true, RpcProtocol = Protocol.Udp)]
     public virtual void ApplyPosition(NetworkVec2 newPos, [CallerId] ClientId caller)
     {
         // verify on server
@@ -124,7 +124,7 @@ public class Player : NetworkObject
     }
     
     // called by server to send updated position to clients
-    [Rpc(RpcCaller.AuthorityToClients, RpcProtocol = Protocol.Udp)]
+    [Rpc(RpcPerms.AuthorityToClients, RpcProtocol = Protocol.Udp)]
     public virtual void EnforcePosition([CalleeId] ClientId callee, NetworkVec2 newPos)
     {
         Pos = newPos;

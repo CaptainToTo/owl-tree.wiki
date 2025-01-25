@@ -75,6 +75,19 @@ connection.OnHostMigration += (newHost) => Console.WriteLine(newHost.ToString())
 
 This can only be done if the `migratable` flag is enabled for the session. If host migration is enabled, then authority will automatically be reassigned to a different client if the host disconnects. If this happens, `OnHostMigration` will be invoked before `OnClientDisconnect`.
 
+## Joining A Session
+
+As soon as a client connection is created, it will begin attempting to connect to the server. While it is connecting, it naturally won't have access to session data like client ids, and spawned objects. The connection will invoke the `OnReady` event when it has successfully joined the session.
+
+```cs
+client.OnReady += (id) => Console.WriteLine($"Local Id: {id}");
+
+if (client.IsReady)
+    // true once the client has joined the session, will be true until disconnected
+```
+
+Whether or not a connection has joined a session can be observed by the `IsReady` member. Once the connection is disconnected, `IsReady`, and `IsActive` will become false. Use `IsReady` to determine if a connection has joined a session, and `IsActive` to determine if a connection has shutdown.
+
 ## Accessing & Managing Clients
 
 Connections expose the clients connected to it through `ClientId`s. You can access all of the currently connected clients through the `Clients` member:
@@ -199,3 +212,75 @@ void UpdateLoop()
 ```
 
 The methods `Recv()`, `Send()`, and `AwaitConnection()` can only be used in a single-threaded connection, and will throw errors if called on a threaded connection.
+
+## Generic Object Maps
+
+Each connection contains generic object maps, accessible through the `Maps` member, that can be used to associate objects to each other, per connection. For example, the Unity add-on uses this to map `GameObjectId`s to `NetworkGameObject`s. 
+
+```cs
+GameObjectId id = new GameObjectId(1);
+NetworkGameObject obj = connection.Maps.Get(id);
+```
+
+This allows OwlTree to be extended with your own object mappings, similar to the `NetworkId` - `NetworkObject` relationship. Maps are not synchronized between clients. In order to keep them synchronized, you will need to have a NetworkObject that will manage that relationship.
+
+Maps are distinguished by their key and value types. Create a new map with `AddMap<K, V>()`, add new pairs with `Add()`, and remove them with `Remove()`.
+
+```cs
+public class PlayerManager : NetworkObject
+{
+    public override void OnSpawn()
+    {
+        Connection.Maps.AddMap<ClientId, Player>();
+        Connection.OnClientConnected += (id) => Connection.Maps.Add(id, new Player(id));
+        Connection.OnClientDisconnect += (id) => Connection.Maps.Remove(id);
+    }
+}
+```
+
+This map is then accessible through the connection.
+
+```
+public class Enemy : NetworkObject
+{
+    // player this enemy with focus on for attacking
+    private Player _target;
+
+    public override void OnSpawn()
+    {
+        float closestDist = float.MaxValue;
+        // GetValues returns an iterable of the values of a map
+        foreach (Player player in Connection.Maps.GetValues<ClientId, Player>())
+        {
+             if (player.DistanceTo(this) < closestDist)
+             {
+                 _target = player;
+                 closestDist = player.DistanceTo(this);
+             }
+        }
+
+        Connection.OnClientConnected += CheckForTargetSwitch;
+    }
+
+    private void CheckForTargetSwitch(ClientId id)
+    {
+        Player player = Connection.Maps.Get(id);
+        if (player.DistanceTo(this) < _target.DistanceTo(this))
+             _target = player;
+    }
+}
+```
+
+In your program, there may not be a way to guarantee that objects will be mapped by the time it will be searched for. In the above example, there's no guarantee that the player manager will add the new player object before the enemy looks for that object. If this happens, then `Connection.Maps.Get(id)` in `CheckForTargetSwitch` will throw an error because the id key doesn't exist yet. To handle this, you can use `WaitForObject()`.
+
+```cs
+private void CheckForTargetSwitch(ClientId id)
+{
+    Connection.WaitForObject<ClientId, Player>(id, (player) => {
+        if (player.DistanceTo(this) < _target.DistanceTo(this))
+            _target = player;
+    });
+}
+```
+
+This will wait for the given key to exist, then invokes the callback.

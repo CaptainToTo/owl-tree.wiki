@@ -7,13 +7,13 @@ OwlTree is made with the goal of being as engine/runtime agnostic as possible. O
 ## Install
 Download the latest release [here](https://github.com/CaptainToTo/owl-tree/releases/tag/v0.2.0).
 
-To add Owl Tree to your project, follow the steps for your environment:
+To add OwlTree to your project, follow the steps for your environment:
 - .NET Project
 - [Unity](https://github.com/CaptainToTo/owl-tree-unity/wiki)
 - Godot - coming soon
 
 ## Examples
-Check out example projects to see how Owl Tree is used:
+Check out example projects to see how OwlTree is used:
 - [Checkers Club (.NET CLI checkers server)](https://github.com/CaptainToTo/checkers-club)
 - [Farming With Friends 2 (Unity multiplayer farming game)](https://github.com/CaptainToTo/Farming-With-Friends-2)
 - DrawDot (Godot drawing app) - under construction

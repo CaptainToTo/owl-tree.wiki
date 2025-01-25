@@ -1,53 +1,69 @@
 # Connection.Args
 
-Connections are configurable through the `Connection.Args` struct, passed to the constructor.
+Connections are configurable through a `Connection.Args` object, passed to the constructor.
 
 ```cs
 var client = new Connection(new Connection.Args{
-    role = Connection.Role.Client,
+    role = NetRole.Client,
     serverAddr = "123.123.123.123", // the server's address to connect to
-    appId = "MyAppId"
+    appId = "MyAppId",
+    SessionId = "MyAppSession"
 });
 ```
 
-The connection's role will determine how the connection will behave, and what RPCs will be allowed to be called on it. Your app id is a max 64 ASCII character string, and is used for simple client verification. If a client tries to connect to a server without a matching app id, it will be rejected. Support for proper Auth systems are planned for future versions.
+The connection's role will determine how the connection will behave, and what RPCs will be allowed to be called on it. Your app and session ids are max 64 ASCII character strings used for simple client verification. If a client tries to connect to a server without a matching app and session id, it will be rejected. Support for proper Auth systems are planned for future versions.
 
 ## Configuring Sockets
 
-Along with the server address, you can also assign the port numbers used for the TCP and UDP sockets the connection will use. Support for auto-assigning port numbers is planned for future versions. The buffer size used for sending and receiving can also be configured. This will impact the maximum amount of data that can be sent with a single RPC call.
+Along with the server IP address, you can also assign the port numbers used for the TCP and UDP sockets the connection will use. These port number will be used for the server. Client port numbers are automatically assigned. Providing a port number of 0, will automatically assign the port on the server. The buffer size used for sending and receiving can also be configured. This will impact the maximum amount of data that can be sent with a single RPC call.
 
 ```cs
 new Connection.Args{
     tcpPort = 8000, // the tcp port the server is bound to
-    serverUdpPort = 9000, // the udp port the server uses for receiving packets
-    clientUdpPort = 9001, // the udp port clients use for receiving packets
-    bufferSize = 2048 // buffer is 2Kb
+    udpPort = 9000, // the udp port the server uses for receiving packets
+    bufferSize = 2048 // buffer is 2KB
 }
 ```
 
 ## Managing Connection Requests
 
-Besides the app id, you can also choose to reject clients that don't match a minimum version number, of either OwlTree, or your application. You can also specify a maximum number of clients a server can have connected at a time. If that max is hit, then any subsequent connection requests will be rejected until clients disconnect.
+Besides the app and session ids, you can also choose to reject clients that don't match a minimum version number of either OwlTree, or your application. You can also specify a maximum number of clients a session can have connected at a time. If that max is hit, then any subsequent connection requests will be rejected until clients disconnect. In a relayed peer-to-peer session, you may also specify the IP address of a pre-assigned host client. If this is specified, then connection requests from any other client will be rejected until the assigned host has joined. Similarly, a whitelist of `IPAdress`'s can be provided to restrict the session to only the designated clients.
 
 ```cs
 new Connection.Args{
     minOwlTreeVersion = 0, // 0 means all versions are accepted
     appVersion = 10, // the current version of you app
-    minAppVersion = 5 // if clients' app versions aren't this at a minimum, they will be rejected
-    maxClients = 4 // only 4 clients can be connected at a time
+    minAppVersion = 5, // if clients' app versions aren't this at a minimum, they will be rejected
+    maxClients = 4, // only 4 clients can be connected at a time
+    hostAddr = "123.123.123.123", // if specified, the host must connect first
+    whitelist = [addr1, addr2, addr3, addr4] // only these clients can join the session.
 }
 ```
 
-On the client side, you can configure the frequency of connection requests, and number of attempts clients will make before giving up.
+On the client side, you can configure the frequency of connection requests, and the number of attempts clients will make before giving up.
 
 ```cs
 new Connection.Args{
     connectionRequestRate = 5000, // milliseconds between each connection request attempt
-    connectionRequestLimit = 10 // the client will make 10 attempts to connect before giving up
+    connectionRequestLimit = 10, // the client will make 10 attempts to connect before giving up
+    connectionRequestTimeout = 20000 // duration of time server will wait for clients after accepting their connection request
 }
 ```
 
-If the client connection fails all of its requests, then it will become inactive, and a new connection will have to be made to try again.
+Once a client's connection request is accepted, the server will require it to form a TCP handshake within a timeout period. Otherwise, the connection request will be dropped. If the client connection fails all of its requests, then it will become inactive, and a new connection will have to be made to try again.
+
+## Relay Behavior
+
+Relay sessions can be configured to allow host migration, meaning the host can reassign authority to a different client. Relays can also be configured to remain active, even after all clients have disconnected. By default, relays do not allow host migration, and will shut down when empty.
+
+```cs
+new Connection.Args{
+    migratable = true, // host role can be migrated to another client
+    shutdownWhenEmpty = false // relay will remain open even when empty
+}
+```
+
+If a relay is configured to remain open when empty, it must also allow host migration.
 
 ## Threading
 
@@ -62,11 +78,12 @@ new Connection.Args{
 
 ## Packet Transformers
 
-Connections expose the underlying packets through `Transformer`s. These are ordered procedure calls that can used for diagnostics, or for augmenting packets. There are two sets of transforms for each connection, `readSteps`, applied to all incoming packets, and `sendSteps`, applied to all outgoing packets. A compression transform is already provided to you, and is enabled by default.
+Connections expose the underlying packets it sends and receives through `Transformer`s. These are ordered procedure calls that can be used for diagnostics, or for augmenting packets. There are two sets of transforms for each connection, `readSteps`, applied to all incoming packets, and `sendSteps`, applied to all outgoing packets. A compression transform is already provided to you, and is enabled by default. You may also enable bandwidth measurement, which will record the amount data being sent and received. Bandwidth measurement is disabled by default.
 
 ```cs
 new Connection.Args{
     useCompression = true, // already enabled by default, adds compression to send and read steps with a priority of 100
+    measureBandwidth = true, // bandwidth usage will now be measured
     readSteps = [ // applied to all incoming TCP and UDP packets
         new NetworkBuffer.Transformer{
             priority = 50,
@@ -91,6 +108,12 @@ void SetFlag(Packet packet)
 {
     packet.header.flag1 = true;
 }
+
+...
+
+// observe bandwidth usage through the Bandwidth member of the connection
+Console.WriteLine($"Recv: {connection.Bandwidth.IncomingKbPerSecond()}");
+Console.WriteLine($"Send: {connection.Bandwidth.OutgoingKbPerSecond()}");
 ```
 
 Transformers are ordered by their `Priority`, in ascending order. You can read more about transformers and packets [here]().
@@ -123,6 +146,7 @@ Logger.Includes()
     .TcpPostTransform() // output full TCP packets, after applying send/read steps
     .UdpPreTransform() // output full UDP packets, before applying send/read steps
     .UdpPostTransform() // output full UDP packets, after applying send/read steps
+    .Exceptions() // output caught errors thrown during the runtime of this connection
     .LogSeparators() // add visual separators between logs
     .LogTimestamps() // add UTC timestamps to all logs
     .All() // enable all of the above

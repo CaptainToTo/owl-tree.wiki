@@ -240,7 +240,7 @@ public class PlayerManager : NetworkObject
 
 This map is then accessible through the connection.
 
-```
+```cs
 public class Enemy : NetworkObject
 {
     // player this enemy with focus on for attacking

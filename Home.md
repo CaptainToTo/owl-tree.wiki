@@ -8,7 +8,7 @@ OwlTree is made with the goal of being as engine/runtime agnostic as possible. O
 Download the latest release [here](https://github.com/CaptainToTo/owl-tree/releases/tag/v0.2.0).
 
 To add OwlTree to your project, follow the steps for your environment:
-- .NET Project
+- [.NET Project](https://github.com/CaptainToTo/owl-tree/wiki/.NET-Project-Set-Up)
 - [Unity](https://github.com/CaptainToTo/owl-tree-unity/wiki)
 - Godot - coming soon
 

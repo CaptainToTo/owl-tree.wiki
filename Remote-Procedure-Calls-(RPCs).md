@@ -12,7 +12,7 @@ public virtual void MyRpc(int arg)
 
 - `RpcPerms`: What type of connection is allowed to call the RPC, and who it can be sent to. `AuthorityToClients` will only allow the session authority (either server or host) to call it, and it will send to all clients. `ClientsToAuthority` allows only clients to call it, and it will be sent to the authority. `ClientsToClients` allows only clients to call it, and will be sent to all other clients and exclude the authority. `ClientsToAll` allows only clients to call it, and will send to both other clients and the authority. And `AnyToAll` allows either clients or authority to call it, and send it to everyone else.
 - `InvokeOnCaller`: Whether or not the RPC should also be run on the connection that called it. By default, this is set to false. If set to true, the RPC will be locally executed immediately.
-- `RpcProtocol`: Specify whether the RPC should be set via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are sent via TCP.
+- `RpcProtocol`: Specify whether the RPC should be sent via TCP or UDP. Sending via TCP will ensure delivery, and execution order. Sending via UDP means the RPC may not be delivered, and could be executed out of order. By default, RPCs are sent via TCP.
 
 ## Caller and Callee Id
 RPCs may have special arguments, marked with the `CallerId` or `CalleeId` parameter attributes. The `CallerId` attribute can be used to expose the ClientId of the connection that sent the RPC. If the caller is a server, then the id will be `ClientId.None`. `CallerId` parameters must be given a default value.

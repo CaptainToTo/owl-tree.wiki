@@ -1,6 +1,6 @@
 # Remote Procedure Calls (RPCs)
 
-RPCs are the method of communication in Owl Tree. RPCs must be public, non-static, virtual, methods with no return type on a NetworkObject class. RPCs are marked with the `Rpc` method attribute.
+RPCs are the method of communication in OwlTree. RPCs must be public, non-static, virtual, methods with no return type on a NetworkObject class. RPCs are marked with the `Rpc` method attribute.
 
 ```cs
 [Rpc(RpcPerms.AnyToAll, InvokeOnCaller = true, RpcProtocol = Protocol.Tcp)]

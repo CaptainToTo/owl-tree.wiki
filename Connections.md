@@ -213,6 +213,25 @@ void UpdateLoop()
 
 The methods `Recv()`, `Send()`, and `AwaitConnection()` can only be used in a single-threaded connection, and will throw errors if called on a threaded connection.
 
+## Simulation Control
+
+If you've enabled a simulation control system, RPCs will be separated by simulation `Tick`. You can access 2 simulation tick values.
+
+The `LocalTick` is the simulation tick RPCs sent from the local connection will be assigned to. The `PresentTick` is the simulation tick RPCs received and currently being run belong to.
+
+```cs
+obj.SendMessage("hello world", connection.LocalTick);
+
+...
+
+[Rpc]
+public virtual void SendMessage(string m, Tick t)
+{
+    if (Connection.PresentTick == t)
+        Console.WriteLine(m);
+}
+```
+
 ## Generic Object Maps
 
 Each connection contains generic object maps, accessible through the `Maps` member, that can be used to associate objects to each other, per connection. For example, the Unity add-on uses this to map `GameObjectId`s to `NetworkGameObject`s. 

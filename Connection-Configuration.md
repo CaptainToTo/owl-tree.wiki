@@ -25,6 +25,24 @@ new Connection.Args{
 }
 ```
 
+## Simulation Control
+
+Sessions can use different simulation control systems. The system selected must be the same across all clients and the server. There are 4 options available:
+
+- **Rollback:** RPCs are separated into simulation ticks. Each `ExecuteQueue()` will only execute RPCs that were originally sent on the current simulation tick. With rollback, RPCs received from previous ticks (which may happen regularly due to latency) will trigger a resimulation. A resimulation will rewind the simulation back to that old tick, and re-execute all RPCs up to the current tick. This is best for games that need low latency, and can afford higher memory usage.
+- **Lockstep:** RPCs are separated into simulation ticks. Each `ExecuteQueue()` will only execute RPCs that were originally sent on the current simulation tick. The next tick is only executed once all RPCs from all clients/the server from the next tick are received. This is best for games that can afford potentially high input delay, as the time between invoking an RPC and having it execute is reliant on clients' latencies.
+- **Snapshot:** RPCs are separated into simulation ticks. Each `ExecuteQueue()` will only execute RPCs that were originally sent on the current simulation tick. RPCs received from previously ticks will simply be executed with the next tick. This is best for games where simulation ticks have a regular frequency, but would benefit from reduced memory usage.
+- **None:** No simulation control will be used, all RPCs currently received will be immediately executed upon calling `ExecuteQueue()`. There will be no simulation tick. This is best for games will irregular simulation tick frequencies, such as turn-based games.
+
+When using a simulation control system, it's important to call `ExecuteQueue()` at a regular frequency. The frequency it is called at needs to be passed to the connection through the `simulationTickRate` arg.
+
+```cs
+new Connection.Args{
+    simulationControl = SimulationBufferControl.None, // default simulation system is none
+    simulationTickRate = 20 // millisecond frequency of simulation ticks, default is 20 (50 ticks/sec)
+}
+```
+
 ## Managing Connection Requests
 
 Besides the app and session ids, you can also choose to reject clients that don't match a minimum version number of either OwlTree, or your application. You can also specify a maximum number of clients a session can have connected at a time. If that max is hit, then any subsequent connection requests will be rejected until clients disconnect. In a relayed peer-to-peer session, you may also specify the IP address of a pre-assigned host client. If this is specified, then connection requests from any other client will be rejected until the assigned host has joined. Similarly, a whitelist of `IPAdress`'s can be provided to restrict the session to only the designated clients.
@@ -78,12 +96,11 @@ new Connection.Args{
 
 ## Packet Transformers
 
-Connections expose the underlying packets it sends and receives through `Transformer`s. These are ordered procedure calls that can be used for diagnostics, or for augmenting packets. There are two sets of transforms for each connection, `readSteps`, applied to all incoming packets, and `sendSteps`, applied to all outgoing packets. A compression transform is already provided to you, and is enabled by default. You may also enable bandwidth measurement, which will record the amount data being sent and received. Bandwidth measurement is disabled by default.
+Connections expose the underlying packets it sends and receives through `Transformer`s. These are ordered procedure calls that can be used for diagnostics, or for augmenting packets. There are two sets of transforms for each connection, `readSteps`, applied to all incoming packets, and `sendSteps`, applied to all outgoing packets. A compression transform is already provided to you, and is enabled by default. 
 
 ```cs
 new Connection.Args{
     useCompression = true, // already enabled by default, adds compression to send and read steps with a priority of 100
-    measureBandwidth = true, // bandwidth usage will now be measured
     readSteps = [ // applied to all incoming TCP and UDP packets
         new NetworkBuffer.Transformer{
             priority = 50,
@@ -133,8 +150,9 @@ The available log types are enabled with:
 
 ```cs
 Logger.Includes()
-    .SpawnEvents() // output logs for any network object spawning/despawning events.
+    .SpawnEvents() // output logs for any network object spawning/despawning events
     .ClientEvents() // output logs for any client events
+    .SimulationEvents() // output logs for simulation control events
     .ConnectionAttempts() // output any connection attempts
     .AllTypeIds() // output all know NetworkObject types to the connection when created
     .AllRpcProtocols() // output all know RPC protocols to the connection when created
@@ -150,4 +168,15 @@ Logger.Includes()
     .LogSeparators() // add visual separators between logs
     .LogTimestamps() // add UTC timestamps to all logs
     .All() // enable all of the above
+```
+
+You may also enable bandwidth measurement, which will record the amount data being sent and received. Bandwidth measurement is disabled by default.
+
+When you have bandwidth measurement enabled, you can access a `Bandwidth` object on the connection where you can access bandwidth usage data for that connection.
+
+```cs
+new Connection.Args{
+    measureBandwidth = true, // bandwidth will now be measured
+    bandwidthReporter = (bandwidth) => Console.WriteLine($"Send Rate: {bandwidth.OutgoingKbPerSecond()}, Recv Rate: {bandwidth.IncomingKbPerSecond()}") 
+}
 ```

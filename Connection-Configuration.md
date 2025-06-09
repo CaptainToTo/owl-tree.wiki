@@ -164,6 +164,7 @@ Logger.Includes()
     .TcpPostTransform() // output full TCP packets, after applying send/read steps
     .UdpPreTransform() // output full UDP packets, before applying send/read steps
     .UdpPostTransform() // output full UDP packets, after applying send/read steps
+    .Pings() // output ping send, receives, and resolves.
     .Exceptions() // output caught errors thrown during the runtime of this connection
     .LogSeparators() // add visual separators between logs
     .LogTimestamps() // add UTC timestamps to all logs

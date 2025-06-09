@@ -19,7 +19,7 @@ Check out example projects to see how OwlTree is used:
 - DrawDot (Godot drawing app) - under construction
 
 ## Getting Started
-OwlTree's main interface is the `Connection` class. OwlTree supports both server authoritative, and relayed peer-to-peer architecture. The following example shows how to create a server authoritative session.
+OwlTree's main interface is the `Connection` class. OwlTree supports both server authoritative, and relayed peer-to-peer architecture. The following example shows how to create a server authoritative session. You can read more specifics about the `Connection` class [here](https://github.com/CaptainToTo/owl-tree/wiki/Connections).
 
 To open a server, or connect as a client, create a new `Connection`:
 

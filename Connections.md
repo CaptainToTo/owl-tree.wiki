@@ -1,10 +1,12 @@
 # Connections
-The `Connection` class is the main interface for using OwlTree. Connections are configurable through the `Connection.Args` object passed to the constructor. Once a connection is created, its configurations can't be changed. In order to change any configurations, you'll have to create a new connection. The four most important arguments are the connection's role, the server IP address, your app's id, and a session id.
+The `Connection` class is the main interface for using OwlTree. Connections are configurable through the `Connection.Args` object passed to the constructor. Once a connection is created, its configurations can't be changed. In order to change any configurations, you'll have to create a new connection. The most important arguments are the connection's role, the server IP address and port numbers, your app's id, and a session id.
 
 ```cs
 var client = new Connection(new Connection.Args{
     role = NetRole.Client,
     serverAddr = "123.123.123.123", // the server's address to connect to
+    tcpPort = 8000, // the TCP port the server is bound to
+    udpPort = 9000, // the UDP port the server is bound to
     appId = "MyAppId",
     sessionId = "MyAppSession"
 });
@@ -35,6 +37,8 @@ switch (connection.NetRole)
         break;
 }
 ```
+
+The server IP and port numbers are needed by servers to know what endpoints to bind to, and are needed by clients to know what to connect to. By default, the IP address will be `127.0.0.1`, the TCP port will be `8000`, and the UDP port will be `9000`. To auto assign port numbers, use a value of 0 when creating the server.
 
 Your app and session id are a max 64 ASCII character strings that are used for simple client verification. If a client tries to connect to a server without a matching app and session id, it will be rejected. Support for proper Auth systems are planned for a future version.
 

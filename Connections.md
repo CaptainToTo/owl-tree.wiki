@@ -123,6 +123,25 @@ host.Disconnect(); // leave the server, by default session shuts down when autho
 host.Disconnect(clientId); // tell the relay server to disconnect the specified client
 ```
 
+Connections can get the round-trip time to other connections in the session using the `Ping()` method.
+
+```cs
+PingRequest request = client.Ping(ClientId.None); // ping the server
+
+// subscribe to request completion event
+request.OnResolved += (r) => Console.WriteLine(r.Ping);
+
+// or wait for ping to be resolved
+while (!request.Resolved) { ... }
+
+if (request.Failed)
+    Console.WriteLine("ping failed");
+else
+    Console.WriteLine("time to server: " + request.TimeToTarget + ", time back: " + request.TimeToResponse);
+```
+
+Clients can ping other clients, in which case the ping will be relayed through the server between the source and the target.
+
 ## Managing NetworkObjects
 
 NetworkObjects are the primary way networked state is managed. NetworkObjects are created using the `Spawn()` method. This will instantiate the new object on all clients. Clients that join a connection will have all existing NetworkObjects spawned for them locally to match the authority. However, their internal state will not be synchronized, so RPCs will need to be sent to the new client to make sure they are accurately reflecting the authority state.
